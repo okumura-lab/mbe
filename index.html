@@ -71,6 +71,8 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
  .stick.active:after{transition:none;box-shadow:0 3px 0 #256180,0 0 18px #61edff99}
  #leftStick{display:none}
  #action{width:94%;max-width:130px;min-height:52px;padding:7px 2px;background:#ffb2d8;color:#392040;font-size:clamp(12px,3.45vw,16px);box-shadow:0 4px #ae5989;touch-action:manipulation;overflow-wrap:anywhere}
+ #mobileShare{width:94%;max-width:130px;min-height:48px;padding:8px 3px;color:#132b42;background:#8af5dc;box-shadow:0 4px #3e928e,inset 0 3px #cafff4;font-size:clamp(12px,3.4vw,16px);line-height:1.25;touch-action:manipulation;text-wrap:balance}
+ #controls>[hidden],#social #share{display:none}
  #go,.pc{display:none}.mobile{display:block}
  footer{flex-wrap:wrap}
  aside{min-width:0}
@@ -91,16 +93,16 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
  #controls{display:block;position:absolute;inset:0;pointer-events:none;--d:inherit;padding:0}
  #controls>*{position:absolute;pointer-events:auto}
  #leftStick,#rightStick{display:block;bottom:max(12dvh,env(safe-area-inset-bottom))}
- #leftStick,#pressure{left:var(--edge)}
+ #leftStick,#pressure,#mobileShare{left:var(--edge)}
  #rightStick,#action{right:var(--edge)}
- #pressure,#action{top:12dvh;width:var(--d);font-size:clamp(11px,1.7vw,16px);max-width:none}
+ #pressure,#action,#mobileShare{top:12dvh;width:var(--d);font-size:clamp(11px,1.7vw,16px);max-width:none}
  #action{min-height:44px}
  #pressure{padding:10px 0}
 }
 </style>
 <main><header><h1><svg viewBox="0 0 44 32"><path fill="#a3e8ff66" stroke="#fff" stroke-width="1.4" d="M2 14L12 2H32L42 14 32 26H12Z"/><path fill="#92cae5" stroke="#e7f5ff" d="M2 14L12 26H32L42 14V18L32 30H12L2 18Z"/><path fill="none" stroke="#ecffff" d="M12 2L15 6H29L32 2M2 14H8L15 6M8 14L15 22H29L36 14 29 6M36 14H42M15 22L12 26M29 22L32 26"/></svg><span id=brand></span></h1><div class=row><small id=bestlabel>BEST</small><b id=best>00000</b><select id=lang><option value="0">日本語</option><option value="1">English</option><option value="2">简体中文</option></select><button id=help>遊び方</button></div></header>
 <section><div id=play><div id=arena><canvas width=1980 height=1556></canvas><div id=overlay></div></div>
-<div id="controls"><div id="pressure"></div><div class="stick" id="leftStick" role="group"></div><div class="stick" id="rightStick" role="group"></div><button id="action"></button></div></div><aside><div><div class=row><strong id=lv></strong><span id=crystal></span></div><div id=steps></div><h3 id=condition></h3></div>
+<div id="controls"><div id="pressure"></div><button type="button" id="mobileShare" hidden></button><div class="stick" id="leftStick" role="group"></div><div class="stick" id="rightStick" role="group"></div><button id="action"></button></div></div><aside><div><div class=row><strong id=lv></strong><span id=crystal></span></div><div id=steps></div><h3 id=condition></h3></div>
 
 <div id=guide>
 <svg viewBox="0 0 120 132" role="img" aria-label="Algo"><defs>
@@ -159,7 +161,7 @@ const shareText=()=>gameTitle()+' '+sizeLabel()+' Lv.'+(level+1)+'  '+Math.floor
 async function copyScore(){const msg=shareText()
  try{await navigator.clipboard.writeText(msg);$('copy').textContent=L('コピー済み','Copied!','已复制')}catch{window.prompt(L('コピーしてください','Copy your score','请复制成绩'),msg)}}
 $('copy').onclick=copyScore
-$('share').onclick=async()=>{if(navigator.share)try{await navigator.share({text:shareText()});return}catch(e){if(e.name==='AbortError')return}
+$('mobileShare').onclick=$('share').onclick=async()=>{if(navigator.share)try{await navigator.share({text:shareText()});return}catch(e){if(e.name==='AbortError')return}
  dlg.innerHTML='<h2>'+L('スコアを共有','Share score','分享成绩')+'</h2><p>'+shareText()+'</p><a target="_blank" rel="noopener noreferrer" href="'+$('post').href+'">'+$('post').textContent+'</a><button id="copy2">'+L('スコアをコピー','Copy score','复制成绩')+'</button><button>'+L('閉じる','Close','关闭')+'</button>';dlg.showModal();$('copy2').onclick=copyScore}
 function beginPrints(){
  marks=[]
@@ -363,6 +365,9 @@ $('go').textContent={ready:'▶  '+L('ゲームスタート','Start game','开�
 $('action').textContent=$('go').textContent
 const end=s==='win'||s==='lose'
 $('social').hidden=!end
+$('pressure').hidden=end
+$('mobileShare').hidden=!end
+$('mobileShare').textContent=$('share').textContent
 if(end){$('post').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText());$('copy').textContent=L('コピー','Copy','复制')}
 $('overlay').innerHTML=({pause:'<h2>'+L('一時停止中','PAUSED','已暂停')+'</h2>',lose:'<h2>'+L('ゲームオーバー','GAME OVER','游戏结束')+'</h2>'+L('全てグラファイト化しました','The entire crystal turned to graphite.','晶体已全部石墨化。'),win:'<h2>'+L('クリア！','CLEAR!','通关！')+'</h2>'+L('結晶を回収しました！ ','Crystal recovered! ','晶体回收成功！ ')+sizeLabel() }[s]||'')+(end?'<p>Lv. '+(level+1)+'　★ '+Math.floor(pts)+'</p>':'')
 
