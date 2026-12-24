@@ -277,9 +277,9 @@ function toggle(){if(dlg.open)return;if(state==='run')mode('pause');else if(stat
 $('go').onclick=toggle
 function popup(){if(state==='run')mode('pause')
 dlg.innerHTML='<h2>'+L('結晶を守ろう！','Protect your sample!','保护样品！')+'</h2>'+L(
-'ダイヤを入れた途端、装置に次々と異常が！ アルゴと一緒にダイヤを救い出そう。<p>矢印キー・WASD・ドラッグで移動。スペースで一時停止。各レベル15秒、全9レベルを生き残ると結晶を回収できます。</p><p>水色の窒素は壁で反射。レベル4の指紋から出る金色の酸素は壁で失活します。レベル5のベーキングで指紋汚染が解消し、窒素は1.5倍速に。レベル6ではセルから紫の酸素プラズマを照射します。</p>ゲームでは被弾ごとにグラファイト化が10％進み、残る結晶が縮みます。毎秒20点から被弾ごとに2点減少。10回で全てグラファイト化します。各レベル突破で100点。<p>分子の発生源、汚染の除去、結晶の変化はゲーム用の演出です。</p>',
-'The equipment starts failing just as Algo loads the diamond. Help rescue it! Move with arrows, WASD or drag. Space pauses. Survive nine 15-second levels to recover the crystal.<p>Blue nitrogen bounces off walls. Gold oxygen from fingerprints in level 4 disappears on wall contact. The level 5 bakeout clears the residue and speeds up nitrogen by 50%. In level 6, dodge violet oxygen plasma from the cell.</p>Each hit graphitizes 10% of the sample and shrinks the remaining crystal. Scoring starts at 20 points per second and drops by 2 per hit. Ten hits turn the entire crystal into graphite. Each level adds 100 points.<p>Gas sources, cleaning and material changes are simplified for gameplay.</p>',
-'金刚石刚放进腔室，设备就接连出故障！和阿尔戈一起救出金刚石吧。用方向键、WASD或拖动移动，空格暂停。每关15秒，通过9关即可回收晶体。<p>蓝色氮分子会反弹。第4关指纹释放的金色氧分子碰壁后失活。第5关烘烤清除指纹污染，氮分子速度变为1.5倍。第6关注意避开紫色的氧等离子体。</p>游戏中每次受击石墨化进度增加10%，剩余晶体变小。初始每秒20分，每次受击减少2分。第10次受击后全部石墨化。每关奖励100分。<p>气体来源、污染清除及材料变化均为游戏设定。</p>')
+'ダイヤを入れた途端、装置に次々と異常が！ アルゴと一緒にダイヤを救い出そう。<p>矢印キー・WASD・ドラッグで移動。スペースで一時停止。各レベル15秒、全9レベルを生き残ると結晶を回収できます。</p><p>水色の窒素は壁で反射。レベル4の指紋から出る金色の酸素は壁で失活します。レベル5のベーキングで指紋汚染が解消し、窒素は2.5倍速に。レベル6ではセルから紫の酸素プラズマを照射します。</p>ゲームでは被弾ごとにグラファイト化が10％進み、残る結晶が縮みます。毎秒20点から被弾ごとに2点減少。10回で全てグラファイト化します。各レベル突破で100点。<p>分子の発生源、汚染の除去、結晶の変化はゲーム用の演出です。</p>',
+'The equipment starts failing just as Algo loads the diamond. Help rescue it! Move with arrows, WASD or drag. Space pauses. Survive nine 15-second levels to recover the crystal.<p>Blue nitrogen bounces off walls. Gold oxygen from fingerprints in level 4 disappears on wall contact. The level 5 bakeout clears the residue and raises nitrogen speed to 2.5 times normal. In level 6, dodge violet oxygen plasma from the cell.</p>Each hit graphitizes 10% of the sample and shrinks the remaining crystal. Scoring starts at 20 points per second and drops by 2 per hit. Ten hits turn the entire crystal into graphite. Each level adds 100 points.<p>Gas sources, cleaning and material changes are simplified for gameplay.</p>',
+'金刚石刚放进腔室，设备就接连出故障！和阿尔戈一起救出金刚石吧。用方向键、WASD或拖动移动，空格暂停。每关15秒，通过9关即可回收晶体。<p>蓝色氮分子会反弹。第4关指纹释放的金色氧分子碰壁后失活。第5关烘烤清除指纹污染，氮分子速度变为2.5倍。第6关注意避开紫色的氧等离子体。</p>游戏中每次受击石墨化进度增加10%，剩余晶体变小。初始每秒20分，每次受击减少2分。第10次受击后全部石墨化。每关奖励100分。<p>气体来源、污染清除及材料变化均为游戏设定。</p>')
 dlg.innerHTML+='<button>'+L('閉じる','Close','关闭')+'</button>';dlg.showModal()}
 $('help').onclick=popup
 dlg.oncancel=e=>{if(dlg.classList.contains('welcome'))e.preventDefault()}
@@ -323,14 +323,15 @@ function leak(){
  }
  spark(45,312,'#77eaff',12)
 }
-const speedFactor=b=>level===4&&!b.s?1.5:1
+const speedFactor=b=>level===4&&!b.s?1+1.5*ease((2.6-bake)/.8):1
 function tick(dt){
 if(state!=='run'&&state!=='ready')return
 if(loading>0){loading=Math.max(0,loading-dt);if(!loading){info();notice=1.3}return}
 if(recovery>0){recovery=Math.max(0,recovery-dt);if(!recovery)mode('win');return}
-if(bake>0){followPointer();bake=Math.max(0,bake-dt);if(!bake){marks=[];notice=1.6;inv=1.2;info()}return}
+const baking=bake>0
+if(baking){followPointer();bake=Math.max(0,bake-dt);if(!bake){marks=[];notice=1.6;inv=1.2;info()}}
 if(intro>0){if(!handArt.complete)return;intro=Math.max(0,intro-dt);if(!intro){level=3;burst=0;info();notice=1.6}return}
-let run=state==='run'
+let run=state==='run'&&!baking
 if(run){t+=dt;inv-=dt;notice-=dt;pts+=dt*pointsPerSecond()
 let held=(a,b)=>+(keys.has(a)||keys.has(b)),dx=held('arrowright','d')-held('arrowleft','a'),dy=held('arrowdown','s')-held('arrowup','w'),m=290*dt/Math.max(1,Math.hypot(dx,dy))
 if(drag){followPointer();dx=dy=0}
@@ -368,9 +369,9 @@ function label(x,y,str,size,color='#e6f2ff'){
 function guide(){
  $('aname').textContent=L('アルゴ','Algo','阿尔戈')
  const tips=L(
- ['よし、真空は安定。実験開始だケロ！','あれ？ 液体窒素の供給が止まったケロ。','点検で大気開放したら、圧力が戻らないケロ…','うわっ、指紋から酸素が！ 加熱してみるケロ！','指紋は取れた！ でも窒素が速いケロ！','あっ！ 復旧作業中に、間違えて酸素プラズマをONにしちゃったケロ！','今度はTMPが止まった！ RPだけで持つかな…','壁に穴！？ ふさいでも窒素が止まらないケロ！','RPまで故障！？ もう限界！ ダイヤを出すケロ！'],
- ['Vacuum stable. Let’s run the experiment!','Wait… the liquid nitrogen supply stopped.','I vented it for inspection. The pressure won’t come down!','O₂ from fingerprints?! I’ll try a bakeout!','The prints are gone, but the nitrogen is faster!','Oops! I accidentally switched on the oxygen plasma while trying to fix things!','Now the TMP has stopped! Can the RP keep up?','A hole?! I tried sealing it, but nitrogen keeps rushing in!','The RP failed too?! Get that diamond out!'],
- ['真空稳定，开始实验！','咦？液氮供应停了。','为了检修开了腔室，压强却降不下来了！','指纹在释放氧气？！试试烘烤！','指纹没了，可氮分子变快了！','糟了！我在抢修时不小心打开了氧等离子体！','连TMP也停了！只靠RP能撑住吗？','腔壁有个孔？！堵了还是漏气！','RP也坏了？！快取出金刚石！'])
+ ['よし、真空は安定。実験開始だケロ！','あれ？ 液体窒素の供給が止まったケロ。','点検で大気開放したら、圧力が戻らないケロ…','うわっ、指紋から酸素が！ 加熱してみるケロ！','指紋は取れた！ でも窒素が2.5倍速だケロ！','あっ！ 復旧作業中に、間違えて酸素プラズマをONにしちゃったケロ！','今度はTMPが止まった！ RPだけで持つかな…','壁に穴！？ ふさいでも窒素が止まらないケロ！','RPまで故障！？ もう限界！ ダイヤを出すケロ！'],
+ ['Vacuum stable. Let’s run the experiment!','Wait… the liquid nitrogen supply stopped.','I vented it for inspection. The pressure won’t come down!','O₂ from fingerprints?! I’ll try a bakeout!','The prints are gone, but nitrogen is moving at 2.5× speed!','Oops! I accidentally switched on the oxygen plasma while trying to fix things!','Now the TMP has stopped! Can the RP keep up?','A hole?! I tried sealing it, but nitrogen keeps rushing in!','The RP failed too?! Get that diamond out!'],
+ ['真空稳定，开始实验！','咦？液氮供应停了。','为了检修开了腔室，压强却降不下来了！','指纹在释放氧气？！试试烘烤！','指纹没了，可氮分子速度变成了2.5倍！','糟了！我在抢修时不小心打开了氧等离子体！','连TMP也停了！只靠RP能撑住吗？','腔壁有个孔？！堵了还是漏气！','RP也坏了？！快取出金刚石！'])
  const win=state==='win',lost=state==='lose'
  $('tip').textContent=win?L('呼ぅ…ダイヤを救出できたケロ！','Whew! We saved the diamond!','呼……金刚石救出来了！'):lost?L('ああっ…ダイヤが全部グラファイトに…','Oh no… it’s all graphite now.','糟了……全变成石墨了。'):state==='ready'?L('今日はこのダイヤで実験するケロ！','Let’s test this diamond!','今天用这块金刚石做实验！'):loading?L('ダイヤをチャンバーに入れるケロ。','Loading the diamond into the chamber.','把金刚石送进腔室。'):recovery?L('急いで！ 搬送ロッドで回収するケロ！','Quick! Pull it out with the transfer arm!','快！用传样杆把它取出来！'):bake?L('200℃でベーキング！ 頼むケロ…','Baking at 200 °C. Please work…','200 ℃烘烤，拜托了……'):intro?L('えっ、誰か素手で触った！？','Wait, who touched it with bare hands?!','谁用手摸了内壁？！'):tips[level]
  const stress=win||lost?0:Math.max(level,intro?3:0)
