@@ -291,9 +291,28 @@ dlg.onclick=e=>{
 }
 onkeydown=e=>{if(dlg.open||e.target===vol||e.target===music||e.target===$("lang"))return;let k=e.key.toLowerCase();if(k===' '||k==='escape'){e.preventDefault();if(!e.repeat&&(k===' '||state==='run'||state==='pause'))toggle()}else if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}}
 onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>{if(state==='run')mode('pause')}
-cv.onpointerdown=e=>{if(state==='run'&&!intro&&!bake&&!recovery&&!loading){cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId}}}
-cv.onpointermove=e=>{if(drag&&drag.id===e.pointerId){let m=1160/cv.clientWidth;drag.tx=clamp((drag.tx??p.x)+(e.clientX-drag.x)*m,41+24*size(),679-24*size());drag.ty=clamp((drag.ty??p.y)+(e.clientY-drag.y)*m,41+16*size(),559-18*size());drag.x=e.clientX;drag.y=e.clientY}}
-cv.onlostpointercapture=()=>drag=null
+function pointerPosition(clientX,clientY){
+ const box=cv.getBoundingClientRect()
+ return {x:(clientX-box.left)*990/box.width-42,y:(clientY-box.top)*778/box.height-128}
+}
+cv.onpointerdown=e=>{
+ if(state!=='run'||intro||recovery||loading||drag||e.button!==0)return
+ const pos=pointerPosition(e.clientX,e.clientY)
+ cv.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,offsetX:p.x-pos.x,offsetY:p.y-pos.y}
+}
+cv.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ drag.x=e.clientX;drag.y=e.clientY
+}
+function releaseDrag(e){if(drag?.id===e.pointerId)drag=null}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=releaseDrag
+function followPointer(){
+ if(!drag)return
+ const pos=pointerPosition(drag.x,drag.y)
+ p.x=clamp(pos.x+drag.offsetX,41+24*size(),679-24*size())
+ p.y=clamp(pos.y+drag.offsetY,41+16*size(),559-18*size())
+}
 function spark(x,y,color,n){for(let i=0;i<n;i++)fx.push({x,y,color,vx:rand(-85,85),vy:rand(-85,85),life:.32})}
 function leak(){
  const count=level===7?6:8
@@ -309,12 +328,12 @@ function tick(dt){
 if(state!=='run'&&state!=='ready')return
 if(loading>0){loading=Math.max(0,loading-dt);if(!loading){info();notice=1.3}return}
 if(recovery>0){recovery=Math.max(0,recovery-dt);if(!recovery)mode('win');return}
-if(bake>0){bake=Math.max(0,bake-dt);if(!bake){marks=[];notice=1.6;inv=1.2;info()}return}
+if(bake>0){followPointer();bake=Math.max(0,bake-dt);if(!bake){marks=[];notice=1.6;inv=1.2;info()}return}
 if(intro>0){if(!handArt.complete)return;intro=Math.max(0,intro-dt);if(!intro){level=3;burst=0;info();notice=1.6}return}
 let run=state==='run'
 if(run){t+=dt;inv-=dt;notice-=dt;pts+=dt*pointsPerSecond()
 let held=(a,b)=>+(keys.has(a)||keys.has(b)),dx=held('arrowright','d')-held('arrowleft','a'),dy=held('arrowdown','s')-held('arrowup','w'),m=290*dt/Math.max(1,Math.hypot(dx,dy))
-if(drag?.tx!=null){dx=drag.tx-p.x;dy=drag.ty-p.y;m=Math.min(1,700*dt/(Math.hypot(dx,dy)||1))}
+if(drag){followPointer();dx=dy=0}
 p.x=clamp(p.x+dx*m,41+24*size(),679-24*size());p.y=clamp(p.y+dy*m,41+16*size(),559-18*size())
 let min=level?limits[level-1]:2
 if(level<7&&balls.filter(b=>!b.s).length<min+Math.floor((limits[level]-min)*t/14))spawn()}
@@ -335,7 +354,7 @@ return true})
 fx=fx.filter(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;return (f.life-=dt)>0})
 if(run&&state==='run'&&t>=15){pts=Math.round(pts)+100;if(level===8){t=15;recovery=5;drag=null;keys.clear();balls=[];fx=[];info()}else{if(level===2)beginPrints();else{
  level++
- if(level===4){bake=2.6;drag=null;keys.clear();balls=balls.filter(b=>!b.s);fx=[]}
+ if(level===4){bake=2.6;balls=balls.filter(b=>!b.s);fx=[]}
  if(level===6)balls=balls.filter(b=>!b.plasma)
 }t=burst=0;notice=1.6;inv=1.2;info()}}
 }
@@ -548,9 +567,10 @@ function bakeScene(){
    c.restore()
   }
  }
+ c.save();c.translate(0,p.y<300?174:-174)
  rect(115,246,490,100,'#0a1028ed')
  label(360,286,elapsed<1.55?L('ベーキング中  200 ℃','Baking at 200 °C','烘烤中  200 ℃'):L('指紋による汚染を除去','Fingerprint contamination removed','指纹污染已清除'),24,'#ffe4ac')
- rect(163,310,394,7,'#524463');rect(163,310,394*ease(elapsed/1.55),7,elapsed<1.55?'#ffad54':'#82f4cb')
+ rect(163,310,394,7,'#524463');rect(163,310,394*ease(elapsed/1.55),7,elapsed<1.55?'#ffad54':'#82f4cb');c.restore()
 }
 function plasmaGlow(){
  c.save();c.globalCompositeOperation='lighter'
