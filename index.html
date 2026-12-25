@@ -52,7 +52,7 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
 @keyframes drip{0%{transform:translateY(-4px);opacity:0}22%,68%{opacity:1}100%{transform:translateY(9px);opacity:0}}
 #guide.still svg,#guide.still svg *{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#guide svg,#guide svg *{animation:none!important}}
-#play{display:contents}
+#play{display:contents}#portraitGuide{display:none}
 #controls{display:none}
 @media (max-width:790px), (any-pointer:coarse) {
  main{width:100%;max-width:none;padding:8px 0 24px}
@@ -78,8 +78,17 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
  aside{min-width:0}
 }
 @media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (max-width:790px){
- #arena{width:min(100%,calc((100svh - 185px)*.951))}
- #controls{--d:clamp(150px,min(45vw,23svh),210px)}
+ #play{--stickSize:clamp(112px,min(44vw,22svh),200px);--roomWidth:min(100%,calc((100svh - var(--stickSize) - 132px)*1.04225));gap:5px}
+ #portraitGuide{display:block;width:var(--roomWidth);padding:4px 10px 0}
+ #roomTitle{font:bold 13px/18px Arial,sans-serif;color:#c1d9f1;letter-spacing:.06em;margin:0 0 2px 2px}
+ #portraitGuide #guide{margin:0;gap:11px;min-height:72px}
+ #portraitGuide #guide svg{width:clamp(46px,14vw,62px)}
+ #portraitGuide #guide>div{min-width:0;padding:7px 10px;line-height:1.32;font-size:clamp(14px,4vw,17px);border-radius:14px}
+ #portraitGuide #aname{float:none;display:inline;font-size:.92em;margin-right:7px}
+ #portraitGuide #tip{display:inline}
+ #arena{width:var(--roomWidth);aspect-ratio:740/710}
+ #arena>canvas{top:-5.352113%}
+ #controls{--d:var(--stickSize)}
 }
 @media (orientation:landscape) and (any-pointer:coarse), (orientation:landscape) and (max-width:790px){
  main{display:flex;flex-direction:column;padding-top:0}
@@ -101,7 +110,7 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
 }
 </style>
 <main><header><h1><svg viewBox="0 0 44 32"><path fill="#a3e8ff66" stroke="#fff" stroke-width="1.4" d="M2 14L12 2H32L42 14 32 26H12Z"/><path fill="#92cae5" stroke="#e7f5ff" d="M2 14L12 26H32L42 14V18L32 30H12L2 18Z"/><path fill="none" stroke="#ecffff" d="M12 2L15 6H29L32 2M2 14H8L15 6M8 14L15 22H29L36 14 29 6M36 14H42M15 22L12 26M29 22L32 26"/></svg><span id=brand></span></h1><div class=row><small id=bestlabel>BEST</small><b id=best>00000</b><select id=lang><option value="0">日本語</option><option value="1">English</option><option value="2">简体中文</option></select><button id=help>遊び方</button></div></header>
-<section><div id=play><div id=arena><canvas width=1980 height=1556></canvas><div id=overlay></div></div>
+<section><div id=play><div id=portraitGuide><div id=roomTitle></div></div><div id=arena><canvas width=1980 height=1556></canvas><div id=overlay></div></div>
 <div id="controls"><div id="pressure"></div><button type="button" id="mobileShare" hidden></button><div class="stick" id="leftStick" role="group"></div><div class="stick" id="rightStick" role="group"></div><button id="action"></button></div></div><aside><div><div class=row><strong id=lv></strong><span id=crystal></span></div><div id=steps></div><h3 id=condition></h3></div>
 
 <div id=guide>
@@ -147,7 +156,16 @@ const L=(...a)=>a[lang]??a[0],levels=[
 const exp=i=>i===8?'0':'−'+(8-i)
 let names=levels[lang]
 const gameTitle=()=>L('アルゴの真空サバイバル','Algo’s Vacuum Survival','阿尔戈的真空生存挑战')
+const portraitView=matchMedia('(orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (max-width:790px)')
+const guideHome=$('guide').parentElement,guideNext=$('guide').nextElementSibling
+function placeGuide(){
+ if(portraitView.matches)$('portraitGuide').appendChild($('guide'))
+ else guideHome.insertBefore($('guide'),guideNext)
+}
+placeGuide()
+portraitView.addEventListener('change',()=>{placeGuide();draw()})
 function localize(){
+ $('roomTitle').textContent=L('MBE ／ 成長室','MBE CHAMBER','MBE ／ 生长室')
  document.documentElement.lang=L('ja','en','zh-CN')
  document.title=gameTitle();$('brand').innerHTML=L('アルゴの<em>真空サバイバル</em>','Algo’s <em>Vacuum Survival</em>','阿尔戈的<em>真空生存挑战</em>')
  names=levels[lang];$('lang').value=lang
@@ -558,7 +576,7 @@ function wall(w){
 }
 function setup(){
  let cold=level===0,hot=level===4,on=level<6&&!intro,green='#acff77',amber='#ffbc76'
- label(117,-87,L('MBE   /   成長室','MBE CHAMBER','MBE   /   生长室'),26)
+ if(!portraitView.matches)label(117,-87,L('MBE   /   成長室','MBE CHAMBER','MBE   /   生长室'),26)
  label(124,-44,L('加熱ライン','Heater','加热线')+(hot?'  200 ℃':'  OFF'),21,hot?'#ffda64':amber)
  line(124,-38,124,-17,amber,2)
  label(534,-46,cold?L('シュラウド  LN₂ 冷却','Shroud • LN₂ cooling','屏蔽罩 · 液氮冷却'):L('シュラウド  冷却停止','Shroud • cooling off','屏蔽罩 · 停止冷却'),21,cold?'#76efff':'#bacce1')
@@ -763,7 +781,7 @@ function collection(){
 
 function draw(){
 c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,990,778);c.translate(42,128)
-let key=lang+'-'+level+'-'+!!intro;if(key!==bgKey){
+let key=lang+'-'+level+'-'+!!intro+'-'+portraitView.matches;if(key!==bgKey){
 let g=c.createRadialGradient(360,300,20,360,300,410);g.addColorStop(0,'#162d50');g.addColorStop(1,'#060e22');rect(10,10,700,580,g)
 if(chamber.naturalWidth){
  c.drawImage(chamber,37,37,646,526)
