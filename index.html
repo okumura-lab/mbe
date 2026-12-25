@@ -108,6 +108,12 @@ h1{font-size:clamp(20px,3vw,36px);letter-spacing:0;font-style:normal;-webkit-tex
  #action{min-height:44px}
  #pressure{padding:10px 0}
 }
+@media (max-width:790px), (any-pointer:coarse){
+ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+ main *:not(button,select,option,input,a,.stick),dialog *:not(button,a){pointer-events:none}
+ main :is(button,select,option,input,a,.stick),dialog :is(button,a){pointer-events:auto}
+ main,dialog{touch-action:pan-y pinch-zoom}
+}
 </style>
 <main><header><h1><svg viewBox="0 0 44 32"><path fill="#a3e8ff66" stroke="#fff" stroke-width="1.4" d="M2 14L12 2H32L42 14 32 26H12Z"/><path fill="#92cae5" stroke="#e7f5ff" d="M2 14L12 26H32L42 14V18L32 30H12L2 18Z"/><path fill="none" stroke="#ecffff" d="M12 2L15 6H29L32 2M2 14H8L15 6M8 14L15 22H29L36 14 29 6M36 14H42M15 22L12 26M29 22L32 26"/></svg><span id=brand></span></h1><div class=row><small id=bestlabel>BEST</small><b id=best>00000</b><select id=lang><option value="0">日本語</option><option value="1">English</option><option value="2">简体中文</option></select><button id=help>遊び方</button></div></header>
 <section><div id=play><div id=portraitGuide><div id=roomTitle></div></div><div id=arena><canvas width=1980 height=1556></canvas><div id=overlay></div></div>
@@ -339,6 +345,12 @@ vol.onchange=()=>vol.blur()
 
 
 const compact=matchMedia('(max-width:790px), (any-pointer:coarse)')
+function suppressLongPress(event){
+ if(compact.matches && !event.target.closest?.('select,option,input'))event.preventDefault()
+}
+for(const eventName of ['contextmenu','selectstart','dragstart']){
+ document.addEventListener(eventName,suppressLongPress,{capture:true,passive:false})
+}
 const sticks=[$('leftStick'),$('rightStick')],activeSticks=new Map()
 let joyX=0,joyY=0
 function readSticks(){
@@ -525,9 +537,9 @@ function label(x,y,str,size,color='#e6f2ff'){
 function guide(){
  $('aname').textContent=L('アルゴ','Algo','阿尔戈')
  const tips=L(
- ['よし、真空は安定。実験開始だケロ！','あれ？ 液体窒素の供給が止まったケロ。','点検で大気開放したら、圧力が戻らないケロ…','うわっ、指紋からコンタミが！ 加熱してみるケロ！','指紋は取れた！ でも窒素が2.5倍速だケロ！','あっ！ 復旧作業中に、間違えて酸素プラズマをONにしちゃったケロ！','今度はTMPが止まった！ RPだけで持つかな…','壁に穴！？ ふさいでも窒素が止まらないケロ！','RPまで故障！？ もう限界！ ダイヤを出すケロ！'],
- ['Vacuum stable. Let’s run the experiment!','Wait… the liquid nitrogen supply stopped.','I vented it for inspection. The pressure won’t come down!','Contamination from fingerprints?! I’ll try a bakeout!','The prints are gone, but nitrogen is moving at 2.5× speed!','Oops! I accidentally switched on the oxygen plasma while trying to fix things!','Now the TMP has stopped! Can the RP keep up?','A hole?! I tried sealing it, but nitrogen keeps rushing in!','The RP failed too?! Get that diamond out!'],
- ['真空稳定，开始实验！','咦？液氮供应停了。','为了检修开了腔室，压强却降不下来了！','指纹造成污染了？！试试烘烤！','指纹没了，可氮分子速度变成了2.5倍！','糟了！我在抢修时不小心打开了氧等离子体！','连TMP也停了！只靠RP能撑住吗？','腔壁有个孔？！堵了还是漏气！','RP也坏了？！快取出金刚石！'])
+ ['よし、真空は安定。実験開始だケロ！','あれ？ 液体窒素の供給が止まったケロ。','点検で大気開放したら、圧力が戻らないケロ…','うわっ、指紋からコンタミが！','指紋は取れた！ でも窒素が2.5倍速だケロ！','あっ！ 復旧作業中に、間違えて酸素プラズマをONにしちゃったケロ！','今度はTMPが止まった！ RPだけで持つかな…','壁に穴！？ ふさいでも窒素が止まらないケロ！','RPまで故障！？ もう限界！ ダイヤを出すケロ！'],
+ ['Vacuum stable. Let’s run the experiment!','Wait… the liquid nitrogen supply stopped.','I vented it for inspection. The pressure won’t come down!','Contamination from fingerprints?!','The prints are gone, but nitrogen is moving at 2.5× speed!','Oops! I accidentally switched on the oxygen plasma while trying to fix things!','Now the TMP has stopped! Can the RP keep up?','A hole?! I tried sealing it, but nitrogen keeps rushing in!','The RP failed too?! Get that diamond out!'],
+ ['真空稳定，开始实验！','咦？液氮供应停了。','为了检修开了腔室，压强却降不下来了！','指纹造成污染了？！','指纹没了，可氮分子速度变成了2.5倍！','糟了！我在抢修时不小心打开了氧等离子体！','连TMP也停了！只靠RP能撑住吗？','腔壁有个孔？！堵了还是漏气！','RP也坏了？！快取出金刚石！'])
  const win=state==='win',lost=state==='lose'
  $('tip').textContent=win?L('呼ぅ…ダイヤを救出できたケロ！','Whew! We saved the diamond!','呼……金刚石救出来了！'):lost?L('ああっ…ダイヤが全部グラファイトに…','Oh no… it’s all graphite now.','糟了……全变成石墨了。'):state==='ready'?L('今日はこのダイヤで実験するケロ！','Let’s test this diamond!','今天用这块金刚石做实验！'):loading?L('ダイヤをチャンバーに入れるケロ。','Loading the diamond into the chamber.','把金刚石送进腔室。'):recovery?L('急いで！ 搬送ロッドで回収するケロ！','Quick! Pull it out with the transfer arm!','快！用传样杆把它取出来！'):bake?L('200℃でベーキング！ 頼むケロ…','Baking at 200 °C. Please work…','200 ℃烘烤，拜托了……'):intro?L('えっ、誰か素手で触った！？','Wait, who touched it with bare hands?!','谁用手摸了内壁？！'):tips[level]
  const stress=win||lost?0:Math.max(level,intro?3:0)
